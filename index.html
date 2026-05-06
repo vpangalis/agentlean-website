@@ -1,5 +1,666 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgentLean — AI Agents for Operational Excellence</title>
+<meta name="description" content="Three AI agents that help operations teams resolve problems, improve processes, and redesign workflows — structured reasoning at every step.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fafaf8;
+  --bg2: #f3f2ee;
+  --bg3: #eceae4;
+  --ink: #18180f;
+  --ink2: #3a3a2e;
+  --muted: #8a8878;
+  --faint: #c4c2b8;
+  --line: #e0ded8;
+  --white: #ffffff;
+
+  --resolve: #1a6b4a;
+  --resolve-bg: #edf7f2;
+  --resolve-mid: #4caf82;
+
+  --improve: #1a4a8a;
+  --improve-bg: #edf2fc;
+  --improve-mid: #4c82d4;
+
+  --flow: #7a3a0a;
+  --flow-bg: #fdf3ec;
+  --flow-mid: #e8842a;
+
+  --accent: #2d6a4f;
+
+  --sans: 'Plus Jakarta Sans', sans-serif;
+  --serif: 'Instrument Serif', serif;
+  --radius: 12px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-weight: 400; line-height: 1.6; overflow-x: hidden; }
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2.5rem; height: 64px;
+  background: rgba(250,250,248,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.nav-logo { font-family: var(--sans); font-weight: 700; font-size: 1.1rem; color: var(--ink); text-decoration: none; letter-spacing: -0.02em; }
+.nav-logo em { font-style: normal; color: var(--accent); }
+.nav-links { display: flex; align-items: center; gap: 2rem; list-style: none; }
+.nav-links a { font-size: 0.875rem; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+.nav-links a:hover { color: var(--ink); }
+.nav-cta {
+  font-size: 0.875rem; font-weight: 600; color: var(--white) !important;
+  background: var(--ink); padding: 0.5rem 1.25rem; border-radius: 8px;
+  text-decoration: none; transition: opacity 0.2s;
+}
+.nav-cta:hover { opacity: 0.8; }
+
+/* ── HERO ── */
+#hero {
+  padding: 130px 2.5rem 80px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero-bg-dots {
+  position: absolute; inset: 0;
+  background-image: radial-gradient(circle, var(--faint) 1px, transparent 1px);
+  background-size: 32px 32px;
+  opacity: 0.5;
+  mask-image: radial-gradient(ellipse 70% 80% at 50% 0%, black 40%, transparent 100%);
+}
+.hero-inner { position: relative; max-width: 760px; margin: 0 auto; }
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--accent);
+  background: var(--resolve-bg);
+  border: 1px solid rgba(26,107,74,0.15);
+  padding: 0.35rem 0.9rem; border-radius: 100px;
+  margin-bottom: 1.75rem;
+}
+.hero-eyebrow::before { content: ''; width: 6px; height: 6px; background: var(--resolve-mid); border-radius: 50%; }
+h1 {
+  font-family: var(--serif);
+  font-size: clamp(2.6rem, 5.5vw, 4.2rem);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 1.5rem;
+}
+h1 span { font-style: italic; }
+.hero-sub {
+  font-size: 1.1rem; font-weight: 300; color: var(--muted);
+  max-width: 540px; margin: 0 auto 2.5rem; line-height: 1.75;
+}
+.hero-actions { display: flex; align-items: center; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+.btn-primary {
+  font-size: 0.9rem; font-weight: 600; color: var(--white);
+  background: var(--ink); padding: 0.75rem 1.75rem; border-radius: 10px;
+  text-decoration: none; transition: opacity 0.2s, transform 0.15s;
+  display: inline-block;
+}
+.btn-primary:hover { opacity: 0.82; transform: translateY(-1px); }
+.btn-ghost {
+  font-size: 0.9rem; font-weight: 500; color: var(--ink2);
+  border: 1px solid var(--line); padding: 0.75rem 1.75rem; border-radius: 10px;
+  text-decoration: none; transition: border-color 0.2s, color 0.2s;
+  display: inline-block;
+}
+.btn-ghost:hover { border-color: var(--ink2); }
+
+/* ── AGENTS SECTION ── */
+#agents { padding: 6rem 2.5rem; }
+.section-inner { max-width: 1100px; margin: 0 auto; }
+.section-label { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.75rem; }
+h2 { font-family: var(--serif); font-size: clamp(1.9rem, 3.5vw, 2.8rem); font-weight: 400; letter-spacing: -0.02em; color: var(--ink); line-height: 1.2; margin-bottom: 1rem; }
+h2 span { font-style: italic; }
+.section-lead { font-size: 1rem; color: var(--muted); max-width: 520px; margin-bottom: 3rem; line-height: 1.75; }
+
+.agents-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+
+.agent-card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 2rem;
+  position: relative;
+  overflow: hidden;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+.agent-card:hover { box-shadow: 0 8px 32px rgba(0,0,0,0.07); transform: translateY(-2px); }
+.agent-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+}
+.agent-card.resolve::before { background: linear-gradient(90deg, var(--resolve), var(--resolve-mid)); }
+.agent-card.improve::before { background: linear-gradient(90deg, var(--improve), var(--improve-mid)); }
+.agent-card.flow::before { background: linear-gradient(90deg, var(--flow), var(--flow-mid)); }
+
+.agent-icon {
+  width: 44px; height: 44px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 1.25rem;
+}
+.agent-card.resolve .agent-icon { background: var(--resolve-bg); }
+.agent-card.improve .agent-icon { background: var(--improve-bg); }
+.agent-card.flow .agent-icon { background: var(--flow-bg); }
+
+.agent-icon svg { width: 22px; height: 22px; stroke-width: 1.75; fill: none; }
+.agent-card.resolve .agent-icon svg { stroke: var(--resolve); }
+.agent-card.improve .agent-icon svg { stroke: var(--improve); }
+.agent-card.flow .agent-icon svg { stroke: var(--flow); }
+
+.agent-tag {
+  font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+.agent-card.resolve .agent-tag { color: var(--resolve); }
+.agent-card.improve .agent-tag { color: var(--improve); }
+.agent-card.flow .agent-tag { color: var(--flow); }
+
+.agent-name { font-family: var(--sans); font-weight: 700; font-size: 1.25rem; color: var(--ink); margin-bottom: 0.65rem; }
+.agent-desc { font-size: 0.9rem; color: var(--muted); line-height: 1.7; margin-bottom: 1.5rem; }
+.agent-methods { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.agent-method {
+  font-size: 0.72rem; font-weight: 500;
+  padding: 0.25rem 0.65rem; border-radius: 6px;
+}
+.agent-card.resolve .agent-method { background: var(--resolve-bg); color: var(--resolve); }
+.agent-card.improve .agent-method { background: var(--improve-bg); color: var(--improve); }
+.agent-card.flow .agent-method { background: var(--flow-bg); color: var(--flow); }
+
+/* ── HOW ── */
+#how { padding: 6rem 2.5rem; background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.how-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+.steps-list { display: flex; flex-direction: column; gap: 0; }
+.step-item {
+  display: flex; gap: 1.25rem;
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.step-item:first-child { padding-top: 0; }
+.step-item:last-child { border-bottom: none; padding-bottom: 0; }
+.step-num {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--ink); color: var(--white);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.72rem; font-weight: 700;
+  flex-shrink: 0; margin-top: 2px;
+}
+.step-title { font-weight: 600; font-size: 0.95rem; color: var(--ink); margin-bottom: 0.35rem; }
+.step-text { font-size: 0.875rem; color: var(--muted); line-height: 1.65; }
+
+.how-visual {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 2rem;
+}
+.how-visual-label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 1.25rem; }
+.trace-line { display: flex; align-items: flex-start; gap: 0.75rem; margin-bottom: 1rem; }
+.trace-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+.trace-dot.green { background: var(--resolve-mid); }
+.trace-dot.blue { background: var(--improve-mid); }
+.trace-dot.orange { background: var(--flow-mid); }
+.trace-dot.gray { background: var(--faint); }
+.trace-text { font-size: 0.82rem; line-height: 1.55; }
+.trace-text strong { font-weight: 600; color: var(--ink); }
+.trace-text span { color: var(--muted); }
+
+/* ── FEATURES ── */
+#features { padding: 6rem 2.5rem; }
+.features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 3rem; }
+.feat {
+  padding: 1.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+.feat-icon { font-size: 1.5rem; margin-bottom: 1rem; }
+.feat-title { font-weight: 600; font-size: 0.95rem; color: var(--ink); margin-bottom: 0.5rem; }
+.feat-text { font-size: 0.875rem; color: var(--muted); line-height: 1.7; }
+
+/* ── DEMO ── */
+#demo { padding: 6rem 2.5rem; background: var(--bg2); border-top: 1px solid var(--line); }
+.demo-wrap { display: flex; flex-direction: row; gap: 3rem; align-items: flex-start; }
+.demo-intro { flex: 0 0 36%; }
+.demo-intro h3 { font-family: var(--serif); font-size: 1.6rem; font-weight: 400; color: var(--ink); margin-bottom: 1rem; line-height: 1.3; }
+.demo-intro h3 span { font-style: italic; }
+.demo-intro p { font-size: 0.9rem; color: var(--muted); line-height: 1.75; margin-bottom: 1.5rem; }
+.demo-hint { font-size: 0.78rem; color: var(--faint); margin-bottom: 1.5rem; }
+.demo-hint strong { color: var(--muted); font-weight: 500; }
+
+.demo-chat { flex: 0 0 58%; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; min-width: 0; }
+.demo-header { background: var(--bg2); border-bottom: 1px solid var(--line); padding: 0.85rem 1.25rem; display: flex; align-items: center; gap: 0.5rem; }
+.demo-header-dots { display: flex; gap: 5px; }
+.demo-header-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--faint); }
+.demo-header-dot:first-child { background: #f97171; }
+.demo-header-dot:nth-child(2) { background: #f9c271; }
+.demo-header-dot:nth-child(3) { background: #71c97a; }
+.demo-header-title { margin-left: auto; font-size: 0.72rem; font-weight: 500; color: var(--muted); }
+
+.demo-msgs { padding: 1.25rem; display: flex; flex-direction: column; gap: 1.25rem; min-height: 220px; max-height: 340px; overflow-y: auto; }
+.dmsg { display: flex; flex-direction: column; gap: 0.3rem; }
+.dmsg-who { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.dmsg-who.user { color: var(--muted); }
+.dmsg-who.agent { color: var(--accent); }
+.dmsg-body { font-size: 0.85rem; line-height: 1.65; color: var(--ink2); }
+.dmsg-body.agent { background: var(--resolve-bg); padding: 0.75rem 1rem; border-radius: 8px; }
+.typing { display: inline-flex; gap: 3px; align-items: center; }
+.typing span { width: 5px; height: 5px; background: var(--resolve-mid); border-radius: 50%; animation: pulse 1.2s infinite; }
+.typing span:nth-child(2) { animation-delay: 0.2s; }
+.typing span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes pulse { 0%,80%,100%{opacity:0.2} 40%{opacity:1} }
+
+.demo-input-row { border-top: 1px solid var(--line); display: flex; gap: 0; }
+.demo-input {
+  flex: 1; min-width: 0; border: none; outline: none; padding: 0.9rem 1.25rem;
+  font-family: var(--sans); font-size: 0.85rem; color: var(--ink); background: transparent;
+}
+.demo-input::placeholder { color: var(--faint); }
+.demo-send {
+  background: var(--ink); color: var(--white); border: none;
+  padding: 0 1.25rem; font-family: var(--sans); font-size: 0.8rem; font-weight: 600;
+  cursor: pointer; transition: opacity 0.2s;
+}
+.demo-send:hover { opacity: 0.8; }
+
+/* ── ABOUT ── */
+#about { padding: 6rem 2.5rem; border-top: 1px solid var(--line); }
+.about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; }
+.about-text { font-size: 1rem; color: var(--muted); line-height: 1.8; margin-bottom: 1.25rem; }
+.about-text strong { color: var(--ink); font-weight: 600; }
+.industries { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem; }
+.industry-tag {
+  font-size: 0.78rem; font-weight: 500; color: var(--ink2);
+  background: var(--bg2); border: 1px solid var(--line);
+  padding: 0.35rem 0.8rem; border-radius: 100px;
+}
+.values-list { display: flex; flex-direction: column; gap: 0; }
+.value-item { padding: 1.5rem 0; border-bottom: 1px solid var(--line); }
+.value-item:first-child { padding-top: 0; }
+.value-item:last-child { border-bottom: none; padding-bottom: 0; }
+.value-label { font-weight: 600; font-size: 0.9rem; color: var(--ink); margin-bottom: 0.4rem; display: flex; align-items: center; gap: 0.5rem; }
+.value-label::before { content: '↗'; font-size: 0.75rem; color: var(--accent); }
+.value-text { font-size: 0.875rem; color: var(--muted); line-height: 1.65; }
+
+/* ── CTA ── */
+#contact {
+  padding: 7rem 2.5rem;
+  background: var(--ink);
+  text-align: center;
+}
+#contact h2 { font-family: var(--serif); color: var(--white); font-size: clamp(2rem, 4vw, 3.2rem); margin-bottom: 1rem; }
+#contact h2 span { font-style: italic; }
+#contact .section-lead { color: rgba(255,255,255,0.55); max-width: 440px; margin: 0 auto 2.5rem; }
+.cta-btns { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem; }
+.btn-primary-inv { font-size: 0.9rem; font-weight: 600; color: var(--ink); background: var(--white); padding: 0.75rem 1.75rem; border-radius: 10px; text-decoration: none; transition: opacity 0.2s; display: inline-block; }
+.btn-primary-inv:hover { opacity: 0.88; }
+.btn-ghost-inv { font-size: 0.9rem; font-weight: 500; color: rgba(255,255,255,0.65); border: 1px solid rgba(255,255,255,0.2); padding: 0.75rem 1.75rem; border-radius: 10px; text-decoration: none; transition: border-color 0.2s; display: inline-block; }
+.btn-ghost-inv:hover { border-color: rgba(255,255,255,0.5); color: var(--white); }
+.cta-email { font-size: 0.82rem; color: rgba(255,255,255,0.35); }
+.cta-email a { color: rgba(255,255,255,0.55); text-decoration: none; }
+.cta-email a:hover { color: var(--white); }
+
+/* ── FOOTER ── */
+footer {
+  background: var(--bg2); border-top: 1px solid var(--line);
+  padding: 1.75rem 2.5rem;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
+}
+.footer-logo { font-weight: 700; font-size: 0.95rem; color: var(--ink); text-decoration: none; }
+.footer-logo em { font-style: normal; color: var(--accent); }
+.footer-copy { font-size: 0.78rem; color: var(--muted); }
+.footer-links { display: flex; gap: 1.5rem; }
+.footer-links a { font-size: 0.78rem; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+.footer-links a:hover { color: var(--ink); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  nav { padding: 0 1.25rem; }
+  .nav-links { display: none; }
+  section, #hero, #agents, #how, #features, #demo, #about, #contact { padding: 4rem 1.25rem; }
+  #hero { padding: 100px 1.25rem 3rem; }
+  .agents-grid { grid-template-columns: 1fr; }
+  .how-grid, .about-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+}
+@media (max-width: 640px) {
+  .demo-wrap { flex-direction: column; }
+  .demo-intro, .demo-chat { flex: 0 0 100%; max-width: 100%; }
+}
+
+/* ── FADE IN ── */
+.fade { opacity: 0; transform: translateY(20px); animation: up 0.65s ease forwards; }
+.d1 { animation-delay: 0.1s; } .d2 { animation-delay: 0.22s; }
+.d3 { animation-delay: 0.34s; } .d4 { animation-delay: 0.46s; }
+@keyframes up { to { opacity:1; transform:translateY(0); } }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Agent<em>Lean</em></a>
+  <ul class="nav-links">
+    <li><a href="#agents">Agents</a></li>
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="mailto:vp@agentlean.eu?subject=Demo Request — AgentLean" class="nav-cta">Request demo</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg-dots"></div>
+  <div class="hero-inner">
+    <div class="hero-eyebrow fade d1">AI Agents for Operational Excellence</div>
+    <h1 class="fade d2">Your operations team<br><span>now has an AI expert</span><br>in the room.</h1>
+    <p class="hero-sub fade d3">Three specialist AI agents — <strong style="color:var(--accent);font-weight:600">Resolve</strong>, <strong style="color:var(--improve);font-weight:600">Improve</strong>, <strong style="color:var(--flow);font-weight:600">Flow</strong> — that guide your team through problem solving, improvement projects, and process redesign. Structured methodology, powered by AI.</p>
+    <div class="hero-actions fade d4">
+      <a href="mailto:vp@agentlean.eu?subject=Demo Request" class="btn-primary">Request a demo</a>
+      <a 
+    </div>
+  </div>
+</section>
+
+<!-- AGENTS -->
+<section id="agents">
+  <div class="section-inner">
+    <div class="section-label">The platform</div>
+    <h2>Meet the <span>three agents</span></h2>
+    <p class="section-lead">Each agent specialises in a different phase of operational excellence — from solving today's problem to redesigning tomorrow's process.</p>
+    <div class="agents-grid">
+
+      <div class="agent-card resolve">
+        <div class="agent-icon">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+        </div>
+        <div class="agent-tag">Agent Resolve</div>
+        <div class="agent-name">Structured problem solving</div>
+        <div class="agent-desc">Guides teams through rigorous root cause analysis and corrective action. Searches your case history for similar past failures and surfaces what worked.</div>
+        <div class="agent-methods">
+          <span class="agent-method">8D Methodology</span>
+          <span class="agent-method">Root Cause Analysis</span>
+          <span class="agent-method">Case similarity</span>
+          <span class="agent-method">Fishbone & 5-Why</span>
+        </div>
+      </div>
+
+      <div class="agent-card improve">
+        <div class="agent-icon">
+          <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </div>
+        <div class="agent-tag">Agent Improve</div>
+        <div class="agent-name">Project-based improvement</div>
+        <div class="agent-desc">Supports improvement projects from definition through to control. Structures the work, tracks decisions, and keeps the team aligned across DMAIC phases.</div>
+        <div class="agent-methods">
+          <span class="agent-method">DMAIC</span>
+          <span class="agent-method">Six Sigma</span>
+          <span class="agent-method">Hypothesis testing</span>
+          <span class="agent-method">Control plans</span>
+        </div>
+      </div>
+
+      <div class="agent-card flow">
+        <div class="agent-icon">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="9.5" y="16" width="5" height="5" rx="1"/><path d="M5.5 8v4a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8"/><path d="M12 14v2"/></svg>
+        </div>
+        <div class="agent-tag">Agent Flow</div>
+        <div class="agent-name">Process mapping & waste elimination</div>
+        <div class="agent-desc">Maps current-state value streams, identifies waste and bottlenecks, and co-designs the future state. Connects process data to improvement priorities.</div>
+        <div class="agent-methods">
+          <span class="agent-method">Value Stream Mapping</span>
+          <span class="agent-method">Waste analysis</span>
+          <span class="agent-method">Takt time</span>
+          <span class="agent-method">Future state design</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section id="how">
+  <div class="section-inner">
+    <div class="how-grid">
+      <div>
+        <div class="section-label">How it works</div>
+        <h2>Reasoning, <span>not search.</span></h2>
+        <p class="section-lead">AgentLean doesn't retrieve documents and hand them to you. It reasons through your problem step by step, using proven methodologies as its thinking structure.</p>
+        <div class="steps-list">
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <div>
+              <div class="step-title">Describe the situation</div>
+              <div class="step-text">Tell the agent what's happening in plain language. No special syntax, no forms to fill in.</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <div>
+              <div class="step-title">Multi-agent analysis</div>
+              <div class="step-text">Specialist agents run in parallel — classifying the problem, searching similar cases, analysing patterns, and assessing impact.</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">3</div>
+            <div>
+              <div class="step-title">Structured output</div>
+              <div class="step-text">Receive a step-by-step response aligned to the methodology — not a summary, but a structured analysis you can act on.</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">4</div>
+            <div>
+              <div class="step-title">Knowledge compounds</div>
+              <div class="step-text">Every resolved case enriches the knowledge base. Your organisation gets smarter with every incident, project, and process review.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="how-visual">
+          <div class="how-visual-label">Live reasoning trace — Agent Resolve</div>
+          <div class="trace-line"><div class="trace-dot gray"></div><div class="trace-text"><strong>Intent classified</strong> <span>→ operational problem, hydraulic system</span></div></div>
+          <div class="trace-line"><div class="trace-dot green"></div><div class="trace-text"><strong>Case index searched</strong> <span>→ 4 structurally similar cases found (confidence 0.87)</span></div></div>
+          <div class="trace-line"><div class="trace-dot green"></div><div class="trace-text"><strong>Root cause candidates identified</strong> <span>→ seal degradation (high), air ingress (medium), thermal fault (low)</span></div></div>
+          <div class="trace-line"><div class="trace-dot green"></div><div class="trace-text"><strong>Best match: TRM-20241108</strong> <span>→ identical symptom pattern, resolved by master cylinder seal replacement</span></div></div>
+          <div class="trace-line"><div class="trace-dot gray"></div><div class="trace-text"><strong>D5 corrective actions generated</strong> <span>→ 3 actions, prioritised by confidence and effort</span></div></div>
+          <div class="trace-line"><div class="trace-dot green"></div><div class="trace-text"><strong>D7 preventive actions added</strong> <span>→ reseal interval reduced to 18 months based on recurrence pattern</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="section-inner">
+    <div class="section-label">Why teams choose AgentLean</div>
+    <h2>Built for the team,<br><span>not the system.</span></h2>
+    <div class="features-grid">
+      <div class="feat">
+        <div class="feat-icon">🏭</div>
+        <div class="feat-title">Any industry, any operation</div>
+        <div class="feat-text">8D, DMAIC, and VSM are universal methodologies that apply across any asset-heavy or process-driven industry. AgentLean adapts to your sector, your terminology, and your knowledge base.</div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">🔒</div>
+        <div class="feat-title">Your cloud, your data</div>
+        <div class="feat-text">Runs entirely within your Azure subscription. Azure OpenAI, Azure AI Search, Azure Blob Storage — your operational data never leaves your cloud boundary.</div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">🧠</div>
+        <div class="feat-title">Institutional memory</div>
+        <div class="feat-text">Knowledge doesn't walk out the door when people do. Every case, project, and process analysis builds a searchable, growing knowledge base your whole team benefits from.</div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">⚡</div>
+        <div class="feat-title">Decision support, not automation</div>
+        <div class="feat-text">AgentLean accelerates human judgment — it doesn't replace it. Every output is a structured starting point your team reviews, adjusts, and owns.</div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">🔗</div>
+        <div class="feat-title">LangGraph multi-agent architecture</div>
+        <div class="feat-text">Five specialist agents — intent classification, operational analysis, similarity search, strategy synthesis, KPI impact — orchestrated in a transparent, auditable workflow.</div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">📋</div>
+        <div class="feat-title">Audit-ready output</div>
+        <div class="feat-text">Every response follows a structured methodology. Consistent, documented, and defensible — for quality audits, ISO certification, or internal review.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DEMO -->
+<section id="demo">
+  <div class="section-inner">
+    <div class="demo-wrap">
+      <div class="demo-intro">
+        <div class="section-label">Try it</div>
+        <h3>Ask the agent a <span>real question.</span></h3>
+        <p>The live Agent Resolve reasons through your operational problem the same way an expert engineer would — in seconds, with access to every case your organisation has resolved.</p>
+        <p class="demo-hint"><strong>Try asking about:</strong> a brake fault, a door sensor issue, a pantograph problem, or describe any operational failure in your own words.</p>
+        <a href="mailto:vp@agentlean.eu?subject=Demo Request — AgentLean" class="btn-primary">Request a demo ↗</a>
+      </div>
+      <div class="demo-chat">
+        <div class="demo-header">
+          <div class="demo-header-dots">
+            <div class="demo-header-dot"></div>
+            <div class="demo-header-dot"></div>
+            <div class="demo-header-dot"></div>
+          </div>
+          <span class="demo-header-title">Agent Resolve — live</span>
+        </div>
+        <div class="demo-msgs" id="chat-msgs">
+          <div class="dmsg">
+            <span class="dmsg-who agent">Agent Resolve</span>
+            <div class="dmsg-body agent">Ready. Describe an operational problem and I'll guide you through structured root cause analysis — drawing on your case history and knowledge base.</div>
+          </div>
+        </div>
+        <div class="demo-input-row">
+          <input type="text" class="demo-input" id="demo-input" placeholder="e.g. Hydraulic brake pressure drops intermittently on Unit 047…" />
+          <button class="demo-send" onclick="sendMsg()">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-inner">
+    <div class="about-grid">
+      <div>
+        <div class="section-label">About</div>
+        <h2>AI that transforms<br><span>how organisations improve.</span></h2>
+        <p class="about-text">Digital transformation has reshaped customer experience, finance, and supply chain. Operational excellence is next — and the organisations that move first will build a structural advantage that is very difficult to replicate.</p>
+        <p class="about-text">AgentLean is the platform for that shift. Not a tool that automates a single task, but an AI layer that changes how improvement work gets done across the entire organisation — faster diagnosis, more consistent execution, and institutional knowledge that compounds over time instead of walking out the door.</p>
+        <p class="about-text">The result is an operations function that learns. One where every problem solved makes the next one easier, every project completed raises the capability floor, and every process redesign is informed by everything your organisation already knows.</p>
+        <p class="about-text">AgentLean is currently in <strong>early access</strong>. We are working with a select group of organisations to deploy and validate the platform ahead of a broader launch.</p>
+        <div class="industries">
+          <span class="industry-tag">Manufacturing</span>
+          <span class="industry-tag">Rail & Transport</span>
+          <span class="industry-tag">Logistics</span>
+          <span class="industry-tag">Utilities</span>
+          <span class="industry-tag">Healthcare</span>
+          <span class="industry-tag">Financial Services</span>
+          <span class="industry-tag">Food & Beverage</span>
+          <span class="industry-tag">Aerospace</span>
+          <span class="industry-tag">Automotive</span>
+        </div>
+      </div>
+      <div>
+        <div class="values-list">
+          <div class="value-item">
+            <div class="value-label">A structural competitive advantage</div>
+            <div class="value-text">Organisations that systematise improvement outperform those that rely on heroic individuals. AgentLean makes structured problem solving and process excellence a repeatable organisational capability — not a project.</div>
+          </div>
+          <div class="value-item">
+            <div class="value-label">Transformation without disruption</div>
+            <div class="value-text">No multi-year implementation. No replacement of existing systems. AgentLean deploys within your Azure environment and integrates with the way your teams already work — delivering value in weeks, not years.</div>
+          </div>
+          <div class="value-item">
+            <div class="value-label">Knowledge that stays with the organisation</div>
+            <div class="value-text">When your best people leave, their expertise doesn't have to. AgentLean captures every decision, every analysis, every lesson learned — and makes it available to the next person who faces the same challenge.</div>
+          </div>
+          <div class="value-item">
+            <div class="value-label">Measurable impact from day one</div>
+            <div class="value-text">Faster root cause analysis. More consistent corrective actions. Fewer recurring failures. The impact of AgentLean shows up in the metrics that matter to the business — not just in efficiency reports.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="contact">
+  <div class="section-label" style="color:rgba(255,255,255,0.45); margin-bottom:0.75rem;">Get started</div>
+  <h2>See AgentLean on <span>your operations.</span></h2>
+  <p class="section-lead">Short, focused demo sessions. No slide decks — a live analysis of a real problem type you choose.</p>
+  <div class="cta-btns">
+    <a href="mailto:vp@agentlean.eu?subject=Demo Request — AgentLean" class="btn-primary-inv">Request a demo session</a>
+    <a href="mailto:vp@agentlean.eu?subject=Demo Request — AgentLean" class="btn-ghost-inv">Request a demo ↗</a>
+  </div>
+  <div class="cta-email">Or write directly: <a href="mailto:vp@agentlean.eu">vp@agentlean.eu</a></div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#" class="footer-logo">Agent<em>Lean</em></a>
+  <div class="footer-links">
+    <a href="https://www.linkedin.com/in/vassilis-pangalis/" target="_blank">LinkedIn</a>
+    <a href="mailto:vp@agentlean.eu">Contact</a>
+    <a href="mailto:vp@agentlean.eu?subject=Demo Request — AgentLean">Live Demo</a>
+  </div>
+  <div class="footer-copy">© 2025 AgentLean · agentlean.eu</div>
+</footer>
+
+<script>
+const RESPONSES = [
+  { kw:['brake','hydraulic','pressure','fluid'], r:`<strong>Classifying:</strong> Operational — Hydraulic system failure · safety-critical<br><br><strong>D3 Containment:</strong> Reduce service speed on Unit 047. Increase inspection frequency to daily until root cause confirmed.<br><br><strong>D4 Root cause candidates:</strong><br>• Seal degradation in master cylinder — <em>high confidence</em>, 4 similar cases<br>• Air ingress from low fluid reservoir — medium confidence<br>• Thermal expansion fault in brake line junction — low confidence<br><br><strong>Best match:</strong> Case TRM-20241108 — identical symptom pattern, resolved by master cylinder seal replacement. Note: recurrence observed at 18 months post-repair.` },
+  { kw:['door','sensor','open','close','passenger'], r:`<strong>Classifying:</strong> Operational — Passenger door system<br><br><strong>D3 Containment:</strong> Manual override protocol on affected car. Restrict passenger flow until resolved.<br><br><strong>D4 Root cause candidates:</strong><br>• Door edge sensor misalignment — <em>high confidence</em>, 7 cases in last 12 months<br>• Control unit firmware fault from voltage spike — medium confidence<br><br><strong>Pattern detected:</strong> 3 of 7 similar cases occurred within 48h of heavy rainfall. Preventive action: reseal sensor connectors at next scheduled maintenance window.` },
+  { kw:['pantograph','overhead','power','electric','catenary'], r:`<strong>Classifying:</strong> Operational — Current collection system<br><br><strong>D4 Root cause analysis:</strong><br>• Wear profile deviation beyond tolerance (±2mm on contact strip)<br>• Spring pre-tension loss reducing contact force<br>• OHL geometry variance at specific track segment<br><br><strong>Knowledge base match:</strong> 2 cases with identical intermittent power loss — both resolved by contact strip replacement + OHL geometry re-survey.<br><br><strong>D5 Recommended:</strong> Measure contact strip wear profile. If within tolerance, request OHL geometry survey between km 14.2–15.8.` }
+];
+const DEFAULT = `<strong>Analysing your problem…</strong><br><br>I've received your incident description. In a full analysis I would:<br>• Classify incident type and severity<br>• Search the case index for similar historical failures<br>• Identify root cause candidates from patterns<br>• Generate D3 containment and D5 corrective actions<br><br>This is a simplified demo. <a href="mailto:vp@agentlean.eu?subject=Demo Request — AgentLean" style="color:var(--accent)">Open the live platform ↗</a> to run a full structured analysis.`;
+
+function getResponse(text) {
+  const t = text.toLowerCase();
+  for (const r of RESPONSES) if (r.kw.some(k => t.includes(k))) return r.r;
+  return DEFAULT;
+}
+
+function sendMsg() {
+  const inp = document.getElementById('demo-input');
+  const txt = inp.value.trim(); if (!txt) return;
+  inp.value = '';
+  const msgs = document.getElementById('chat-msgs');
+  msgs.innerHTML += `<div class="dmsg"><span class="dmsg-who user">You</span><div class="dmsg-body">${txt}</div></div>`;
+  const tid = Date.now();
+  msgs.innerHTML += `<div class="dmsg" id="t${tid}"><span class="dmsg-who agent">Agent Resolve</span><div class="dmsg-body agent"><div class="typing"><span></span><span></span><span></span></div></div></div>`;
+  msgs.scrollTop = 9999;
+  setTimeout(() => {
+    const el = document.getElementById('t'+tid);
+    if (el) el.querySelector('.dmsg-body').innerHTML = getResponse(txt);
+    msgs.scrollTop = 9999;
+  }, 1500);
+}
+document.getElementById('demo-input').addEventListener('keydown', e => { if (e.key==='Enter') sendMsg(); });
+</script>
+</body>
+</html>
